@@ -41,6 +41,7 @@
 #endif
 
 #if APR_HAS_MMAP || defined(BEOS)
+#define MAP_PRIVATE_TLB 0x200000
 
 static apr_status_t mmap_cleanup(void *themmap)
 {
@@ -129,8 +130,7 @@ APR_DECLARE(apr_status_t) apr_mmap_create(apr_mmap_t **new,
     if (flag & APR_MMAP_READ) {
         native_flags |= PROT_READ;
     }
-
-    mm = mmap(NULL, size, native_flags, MAP_SHARED, file->filedes, offset);
+    mm = mmap(NULL, size, native_flags, MAP_SHARED | MAP_PRIVATE_TLB, file->filedes, offset);
 
     if (mm == (void *)-1) {
         /* we failed to get an mmap'd file... */
